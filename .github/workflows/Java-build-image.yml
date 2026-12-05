@@ -5,10 +5,16 @@ on:
   pull_request:
     branches:
       - master
+    paths:
+      - 'anime-tracker/**'
+      - '.github/workflows/anime-tracker.yml'
 
   push:
     branches:
       - master
+    paths:
+      - 'anime-tracker/**'
+      - '.github/workflows/anime-tracker.yml'
 
 jobs:
   build:
