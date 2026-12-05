@@ -1,0 +1,18 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: anime-tracker
+  namespace: default
+spec:
+  ingressClassName: traefik
+  rules:
+    - host: anime.local
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: anime-tracker
+                port:
+                  number: 80
