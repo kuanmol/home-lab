@@ -9,7 +9,7 @@ spec:
 
   source:
     repoURL: https://github.com/kuanmol/home-lab.git
-    targetRevision: infra/deploying-argo
+    targetRevision: master
     path: helm/anime-tracker
 
   destination:
