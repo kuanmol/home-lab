@@ -1,0 +1,35 @@
+replicaCount: 1
+
+image:
+  repository: anmolk992/anime-tracker
+  tag: "master-2026-11-25-1df1694"
+  pullPolicy: IfNotPresent
+
+container:
+  port: 8080
+
+service:
+  type: ClusterIP
+  port: 80
+  targetPort: 8080
+
+resources:
+  requests:
+    memory: "256Mi"
+    cpu: "100m"
+  limits:
+    memory: "512Mi"
+    cpu: "500m"
+
+readinessProbe:
+  enabled: true
+  path: /
+  initialDelaySeconds: 20
+  periodSeconds: 10
+
+ingress:
+  enabled: true
+  className: traefik
+  host: anime.local
+  path: /
+  pathType: Prefix
