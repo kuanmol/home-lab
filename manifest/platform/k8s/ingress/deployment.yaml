@@ -27,6 +27,7 @@ spec:
           args:
             - --providers.kubernetesingress=true
             - --providers.kubernetesingress.ingressclass=traefik
+            - --providers.kubernetesingress.ingressendpoint.ip=172.19.0.2
             - --entrypoints.web.address=:8000
             - --entrypoints.websecure.address=:8443
 
