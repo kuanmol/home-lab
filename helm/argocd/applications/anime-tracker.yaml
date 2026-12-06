@@ -1,0 +1,21 @@
+
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: anime-tracker
+  namespace: argocd
+spec:
+  project: default
+
+  source:
+    repoURL: https://github.com/kuanmol/home-lab.git
+    targetRevision: master
+    path: helm/anime-tracker
+
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: default
+
+  syncPolicy:
+    syncOptions:
+      - CreateNamespace=false
