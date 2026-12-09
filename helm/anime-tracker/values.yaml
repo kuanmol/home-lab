@@ -34,7 +34,7 @@ livenessProbe:
   enabled: true
   path: /
   initialDelaySeconds: 0
-  periodSeconds: 20
+  periodSeconds: 1
   timeoutSeconds: 5
   failureThreshold: 3
   successThreshold: 1
@@ -43,7 +43,7 @@ readinessProbe:
   enabled: true
   path: /
   initialDelaySeconds: 0
-  periodSeconds: 10
+  periodSeconds: 1
   timeoutSeconds: 5
   failureThreshold: 3
   successThreshold: 1
