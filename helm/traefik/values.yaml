@@ -1,4 +1,3 @@
-
 traefik:
   deployment:
     enabled: true
@@ -23,22 +22,22 @@ traefik:
   ports:
     web:
       port: 8000
-      hostPort: 80
       exposedPort: 80
+      nodePort: 30080
       expose:
         default: true
 
     websecure:
       port: 8443
-      hostPort: 443
       exposedPort: 443
+      nodePort: 30443
       expose:
         default: true
 
   service:
     enabled: true
     spec:
-      type: ClusterIP
+      type: NodePort
 
   ingressRoute:
     dashboard:
@@ -46,6 +45,7 @@ traefik:
 
   log:
     level: INFO
+
   accessLog:
     enabled: true
     bufferingSize: 100
