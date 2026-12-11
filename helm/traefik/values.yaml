@@ -4,6 +4,9 @@ traefik:
     kind: Deployment
     replicas: 1
 
+  serviceAccount:
+    name: traefik-controller
+
   ingressClass:
     enabled: true
     name: traefik
