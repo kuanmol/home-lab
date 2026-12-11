@@ -1,12 +1,9 @@
+
 traefik:
   deployment:
     enabled: true
     kind: Deployment
     replicas: 1
-
-  serviceAccount:
-    name: traefik-controller
-    automountServiceAccountToken: true
 
   ingressClass:
     enabled: true
@@ -43,12 +40,9 @@ traefik:
     spec:
       type: ClusterIP
 
-  rbac:
-    enabled: true
-
-  log:
-    level: INFO
-
   ingressRoute:
     dashboard:
       enabled: false
+
+  log:
+    level: INFO

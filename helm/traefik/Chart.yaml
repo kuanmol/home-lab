@@ -1,6 +1,6 @@
 apiVersion: v2
 name: traefik-wrapper
-description: Wrapper chart for official Traefik Helm chart
+description: Official Traefik Helm chart wrapper
 type: application
 version: 0.1.0
 
