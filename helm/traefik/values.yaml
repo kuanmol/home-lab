@@ -36,7 +36,8 @@ traefik:
 
   service:
     enabled: true
-    type: ClusterIP
+    spec:
+      type: ClusterIP
 
   rbac:
     enabled: true
