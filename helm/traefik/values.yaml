@@ -13,8 +13,10 @@ traefik:
     kubernetesIngress:
       enabled: true
       ingressClass: traefik
+      publishedService:
+        enabled: true
       ingressEndpoint:
-        publishedService: traefik/traefik
+        ip: 172.19.0.2
 
     kubernetesCRD:
       enabled: false
