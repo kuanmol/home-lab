@@ -45,7 +45,7 @@ traefik:
       enabled: false
 
   log:
-    level: ERROR
+    level: INFO
   accessLog:
     enabled: true
     bufferingSize: 100
