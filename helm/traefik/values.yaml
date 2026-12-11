@@ -1,0 +1,51 @@
+
+traefik:
+  deployment:
+    enabled: true
+    kind: Deployment
+    replicas: 1
+
+  ingressClass:
+    enabled: true
+    name: traefik
+    isDefaultClass: false
+
+  providers:
+    kubernetesIngress:
+      enabled: true
+      ingressClass: traefik
+      ingressEndpoint:
+        ip: 172.19.0.2
+
+    kubernetesCRD:
+      enabled: false
+
+  ports:
+    web:
+      port: 8000
+      hostPort: 80
+      exposedPort: 80
+      expose:
+        default: true
+
+    websecure:
+      port: 8443
+      hostPort: 443
+      exposedPort: 443
+      expose:
+        default: true
+
+  service:
+    enabled: true
+    spec:
+      type: ClusterIP
+
+  ingressRoute:
+    dashboard:
+      enabled: false
+
+  log:
+    level: INFO
+  accessLog:
+    enabled: true
+    bufferingSize: 100
