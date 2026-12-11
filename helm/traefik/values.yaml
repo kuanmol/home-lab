@@ -6,7 +6,6 @@ traefik:
 
   serviceAccount:
     name: traefik-controller
-    create: true
 
   ingressClass:
     enabled: true
