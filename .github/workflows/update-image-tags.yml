@@ -1,0 +1,133 @@
+
+name: Update Helm Image Tags
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  update-images:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v7
+
+      - name: Install tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y jq curl
+
+          sudo wget -qO /usr/local/bin/yq \
+            https://github.com/mikefarah/yq/releases/latest/download/yq_linux_amd64
+          sudo chmod +x /usr/local/bin/yq
+
+      - name: Update image tag from Docker Hub
+        id: update
+        env:
+          DOCKERHUB_REPO: anmolk992/anime-tracker
+        run: |
+          set -euo pipefail
+
+          FILE="helm/anime-tracker/values.yaml"
+
+          echo "Checking Docker Hub for latest image..."
+
+          CURRENT_TAG=$(yq '.image.tag' "$FILE")
+
+          echo "Repository: $DOCKERHUB_REPO"
+          echo "Current tag: $CURRENT_TAG"
+
+          RESPONSE=$(curl -fsSL \
+            "https://hub.docker.com/v2/repositories/${DOCKERHUB_REPO}/tags?page_size=100")
+
+          LATEST_TAG=$(echo "$RESPONSE" | jq -r '
+            [
+              .results[]
+              | select(.name != "latest")
+              | select(.last_updated != null)
+            ]
+            | sort_by(.last_updated)
+            | last
+            | .name // empty
+          ')
+
+          if [ -z "$LATEST_TAG" ]; then
+            echo "No valid image tag found on Docker Hub!"
+            exit 1
+          fi
+
+          echo "Latest Docker Hub tag: $LATEST_TAG"
+
+          if [ "$CURRENT_TAG" = "$LATEST_TAG" ]; then
+            echo "UPDATED=false" >> "$GITHUB_ENV"
+            echo "CURRENT_TAG=$CURRENT_TAG" >> "$GITHUB_ENV"
+
+            echo "Already using the latest image tag!"
+            exit 0
+          fi
+
+          echo "Updating image tag..."
+          yq -i ".image.tag = \"$LATEST_TAG\"" "$FILE"
+
+          echo "UPDATED=true" >> "$GITHUB_ENV"
+          echo "CURRENT_TAG=$CURRENT_TAG" >> "$GITHUB_ENV"
+          echo "LATEST_TAG=$LATEST_TAG" >> "$GITHUB_ENV"
+
+          echo "Successfully updated: $CURRENT_TAG -> $LATEST_TAG"
+
+      - name: Create Pull Request
+        if: env.UPDATED == 'true'
+        uses: peter-evans/create-pull-request@v8
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          commit-message: "chore: update anime-tracker image tag"
+          title: "chore: update anime-tracker image tag"
+          body: |
+            ## Docker Hub Image Update
+
+            A newer image is available on Docker Hub.
+
+            **Repository:** `anmolk992/anime-tracker`
+
+            | Field | Value |
+            |---|---|
+            | Previous tag | `${{ env.CURRENT_TAG }}` |
+            | New tag | `${{ env.LATEST_TAG }}` |
+
+            Updated file:
+            - `helm/anime-tracker/values.yaml`
+
+            Please review and merge to deploy the latest image.
+
+          branch: update-anime-tracker-image-tag
+          delete-branch: true
+          labels: |
+            automated
+            dependencies
+
+      - name: Workflow Summary
+        if: always()
+        run: |
+          if [ "${UPDATED:-false}" = "true" ]; then
+            echo "## 🚀 New Image Available!" >> "$GITHUB_STEP_SUMMARY"
+            echo "" >> "$GITHUB_STEP_SUMMARY"
+            echo "- **Repository:** anmolk992/anime-tracker" >> "$GITHUB_STEP_SUMMARY"
+            echo "- **Previous tag:** $CURRENT_TAG" >> "$GITHUB_STEP_SUMMARY"
+            echo "- **New tag:** $LATEST_TAG" >> "$GITHUB_STEP_SUMMARY"
+            echo "- **Status:** Pull Request created" >> "$GITHUB_STEP_SUMMARY"
+
+          elif [ "${UPDATED:-false}" = "false" ]; then
+            echo "## ✅ Already Up to Date!" >> "$GITHUB_STEP_SUMMARY"
+            echo "" >> "$GITHUB_STEP_SUMMARY"
+            echo "No newer image found on Docker Hub." >> "$GITHUB_STEP_SUMMARY"
+            echo "" >> "$GITHUB_STEP_SUMMARY"
+            echo "**Current image tag:** $CURRENT_TAG" >> "$GITHUB_STEP_SUMMARY"
+
+          else
+            echo "## ❌ Workflow Failed" >> "$GITHUB_STEP_SUMMARY"
+            echo "Check the workflow logs for details." >> "$GITHUB_STEP_SUMMARY"
+          fi
