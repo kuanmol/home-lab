@@ -30,14 +30,17 @@
             <span>Total Anime</span>
             <h2 id="totalCount">0</h2>
         </div>
+
         <div class="stat-card">
             <span>Watching</span>
             <h2 id="watchingCount">0</h2>
         </div>
+
         <div class="stat-card">
             <span>Completed</span>
             <h2 id="completedCount">0</h2>
         </div>
+
         <div class="stat-card">
             <span>Watchlist</span>
             <h2 id="plannedCount">0</h2>
@@ -48,12 +51,27 @@
 
         <div class="section-heading">
             <div>
-                <h2>My Anime Collection</h2>
-                <p>Manage your favourite anime.</p>
+                <p class="eyebrow">YOUR COLLECTION</p>
+                <h2>My Anime Library</h2>
+                <p>All your anime adventures in one place.</p>
             </div>
-            <button class="primary-btn" onclick="openModal()">
-                + Add Anime
-            </button>
+
+            <div class="header-actions">
+                <label for="importFile" class="import-btn">
+                    ⇧ Import
+                </label>
+
+                <input
+                        type="file"
+                        id="importFile"
+                        accept=".json,.csv"
+                        hidden
+                >
+
+                <button class="primary-btn" onclick="openModal()">
+                    + Add Anime
+                </button>
+            </div>
         </div>
 
         <div class="filters">
@@ -68,18 +86,23 @@
                 <option value="WATCHING">Watching</option>
                 <option value="COMPLETED">Completed</option>
                 <option value="PLAN_TO_WATCH">Plan to Watch</option>
+                <option value="PAUSED">Paused</option>
+                <option value="DROPPED">Dropped</option>
             </select>
         </div>
 
-        <div id="animeList" class="anime-grid">
-            <p class="empty-message">Loading your anime collection...</p>
-        </div>
+        <p id="resultCount" class="result-count">
+            Your anime collection
+        </p>
+
+        <div id="animeList" class="anime-grid"></div>
 
     </section>
 </main>
 
 <!-- Add/Edit Modal -->
 <div id="animeModal" class="modal">
+
     <div class="modal-content">
 
         <div class="modal-heading">
@@ -92,22 +115,27 @@
             <input type="hidden" id="animeId">
 
             <label>Anime Title</label>
-            <input type="text" id="title" placeholder="e.g. One Piece" required>
+            <input type="text" id="title"
+                   placeholder="e.g. One Piece" required>
 
             <label>Genre</label>
-            <input type="text" id="genre" placeholder="Action, Adventure" required>
+            <input type="text" id="genre"
+                   placeholder="Action, Adventure" required>
 
             <label>Total Episodes</label>
             <input type="number" id="episodes" min="0" required>
 
             <label>Your Rating (0-10)</label>
-            <input type="number" id="rating" min="0" max="10" step="0.1" required>
+            <input type="number" id="rating"
+                   min="0" max="10" step="0.1" required>
 
             <label>Status</label>
             <select id="status">
                 <option value="PLAN_TO_WATCH">Plan to Watch</option>
                 <option value="WATCHING">Watching</option>
                 <option value="COMPLETED">Completed</option>
+                <option value="PAUSED">Paused</option>
+                <option value="DROPPED">Dropped</option>
             </select>
 
             <button type="submit" class="primary-btn full-width">
@@ -119,5 +147,6 @@
 </div>
 
 <script src="/js/app.js"></script>
+
 </body>
 </html>

@@ -24,6 +24,8 @@ body {
     min-height: 100vh;
 }
 
+/* Navbar */
+
 .navbar {
     height: 70px;
     padding: 0 8%;
@@ -40,16 +42,22 @@ body {
     color: #c4a5fd;
 }
 
-.tagline, .hero p, .section-heading p {
+.tagline,
+.hero p,
+.section-heading p {
     color: var(--muted);
     font-size: 13px;
 }
+
+/* Main container */
 
 .container {
     max-width: 1150px;
     margin: auto;
     padding: 40px 24px;
 }
+
+/* Hero */
 
 .hero {
     background: linear-gradient(120deg, #30205e, #6d2869, #25244f);
@@ -77,6 +85,8 @@ body {
     font-size: 75px;
 }
 
+/* Statistics */
+
 .stats {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
@@ -89,6 +99,12 @@ body {
     padding: 23px;
     border: 1px solid #292c40;
     border-radius: 13px;
+    transition: transform 0.2s, border-color 0.2s;
+}
+
+.stat-card:hover {
+    transform: translateY(-4px);
+    border-color: var(--primary);
 }
 
 .stat-card span {
@@ -102,6 +118,8 @@ body {
     color: #c4a5fd;
 }
 
+/* Collection heading */
+
 .section-heading {
     display: flex;
     justify-content: space-between;
@@ -114,6 +132,8 @@ body {
     margin-bottom: 7px;
 }
 
+/* Buttons */
+
 .primary-btn {
     background: linear-gradient(120deg, var(--primary), var(--accent));
     border: none;
@@ -122,11 +142,15 @@ body {
     color: white;
     font-weight: 700;
     cursor: pointer;
+    transition: opacity 0.2s, transform 0.2s;
 }
 
 .primary-btn:hover {
     opacity: 0.85;
+    transform: translateY(-2px);
 }
+
+/* Filters */
 
 .filters {
     display: flex;
@@ -134,7 +158,8 @@ body {
     margin-bottom: 25px;
 }
 
-input, select {
+input,
+select {
     width: 100%;
     padding: 13px;
     border-radius: 8px;
@@ -144,9 +169,12 @@ input, select {
     outline: none;
 }
 
-input:focus, select:focus {
+input:focus,
+select:focus {
     border-color: var(--primary);
 }
+
+/* Anime cards */
 
 .anime-grid {
     display: grid;
@@ -159,6 +187,12 @@ input:focus, select:focus {
     border: 1px solid #292c40;
     border-radius: 13px;
     padding: 20px;
+    transition: transform 0.2s, border-color 0.2s;
+}
+
+.anime-card:hover {
+    transform: translateY(-4px);
+    border-color: var(--primary);
 }
 
 .anime-card h3 {
@@ -208,6 +242,93 @@ input:focus, select:focus {
     padding: 30px 0;
     text-align: center;
 }
+
+/* Loading screen */
+
+.loading-state {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 65px 20px;
+    background: var(--surface);
+    border: 1px solid #292c40;
+    border-radius: 16px;
+    animation: fadeIn 0.5s ease;
+}
+
+.loading-spinner {
+    width: 48px;
+    height: 48px;
+    border: 4px solid #34374e;
+    border-top-color: var(--primary);
+    border-right-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+    margin: 0 auto 22px;
+}
+
+.loading-state h3 {
+    font-size: 19px;
+    margin-bottom: 10px;
+}
+
+.loading-state p {
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.progress-track {
+    max-width: 350px;
+    height: 7px;
+    background: #292c40;
+    border-radius: 20px;
+    margin: 25px auto 15px;
+    overflow: hidden;
+}
+
+.progress-indicator {
+    height: 100%;
+    width: 35%;
+    background: linear-gradient(90deg, var(--primary), var(--accent));
+    border-radius: 20px;
+    animation: loading 1.5s ease-in-out infinite;
+}
+
+.loading-note {
+    color: var(--muted);
+    font-size: 12px;
+}
+
+/* Animations */
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@keyframes loading {
+    0% {
+        transform: translateX(-110%);
+    }
+
+    100% {
+        transform: translateX(300%);
+    }
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Modal */
 
 .modal {
     display: none;
@@ -261,6 +382,8 @@ input:focus, select:focus {
     margin-top: 22px;
 }
 
+/* Responsive */
+
 @media (max-width: 750px) {
     .stats {
         grid-template-columns: repeat(2, 1fr);
@@ -299,5 +422,47 @@ input:focus, select:focus {
     .section-heading {
         align-items: flex-start;
         flex-direction: column;
+    }
+}
+
+.header-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.import-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 12px 20px;
+    border-radius: 9px;
+    border: 1px solid #51446f;
+    background: var(--surface);
+    color: #c4a5fd;
+    font-weight: 700;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.import-btn:hover {
+    background: var(--surface-light);
+    border-color: var(--primary);
+}
+
+.result-count {
+    color: var(--muted);
+    font-size: 13px;
+    margin-bottom: 18px;
+}
+
+@media (max-width: 480px) {
+    .header-actions {
+        width: 100%;
+    }
+
+    .header-actions button,
+    .header-actions label {
+        flex: 1;
     }
 }

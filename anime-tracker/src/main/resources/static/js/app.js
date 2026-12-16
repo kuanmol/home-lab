@@ -3,7 +3,18 @@ const API_URL = "/api/anime";
 
 let animeCollection = [];
 
+const STATUS_LABELS = {
+    WATCHING: "Watching",
+    COMPLETED: "Completed",
+    PLAN_TO_WATCH: "Plan to Watch",
+    PAUSED: "Paused",
+    DROPPED: "Dropped"
+};
+
+// Load anime from backend
 async function loadAnime() {
+    const list = document.getElementById("animeList");
+
     try {
         const response = await fetch(API_URL);
 
@@ -17,64 +28,141 @@ async function loadAnime() {
         renderAnime();
 
     } catch (error) {
-        document.getElementById("animeList").innerHTML =
-            '<p class="empty-message">Unable to connect to server.</p>';
+        list.innerHTML = `
+            <div class="empty-message">
+                <h3>Unable to connect to server</h3>
+                <p>Please check your connection and try again.</p>
+                <button onclick="loadAnime()">Retry</button>
+            </div>
+        `;
 
         console.error(error);
     }
 }
 
+// Update dashboard statistics
 function updateStats() {
+    const count = status =>
+        animeCollection.filter(a => a.status === status).length;
+
     document.getElementById("totalCount").textContent =
         animeCollection.length;
 
     document.getElementById("watchingCount").textContent =
-        animeCollection.filter(a => a.status === "WATCHING").length;
+        count("WATCHING");
 
     document.getElementById("completedCount").textContent =
-        animeCollection.filter(a => a.status === "COMPLETED").length;
+        count("COMPLETED");
 
     document.getElementById("plannedCount").textContent =
-        animeCollection.filter(a => a.status === "PLAN_TO_WATCH").length;
+        count("PLAN_TO_WATCH");
+
+    const paused = document.getElementById("pausedCount");
+    const dropped = document.getElementById("droppedCount");
+
+    if (paused) paused.textContent = count("PAUSED");
+    if (dropped) dropped.textContent = count("DROPPED");
 }
 
+// Render anime collection
 function renderAnime() {
     const list = document.getElementById("animeList");
 
     const search = document.getElementById("searchInput")
-        .value.toLowerCase();
+        .value.trim().toLowerCase();
 
     const filter = document.getElementById("statusFilter").value;
 
+    // Actual empty database
+    if (animeCollection.length === 0) {
+        list.innerHTML = `
+            <div class="empty-message">
+                <span>🍥</span>
+                <h3>Your collection is empty!</h3>
+                <p>Import your anime library or add your first anime.</p>
+            </div>
+        `;
+
+        document.getElementById("resultCount").textContent =
+            "0 anime in your collection";
+
+        return;
+    }
+
     const filteredAnime = animeCollection.filter(anime => {
-        const matchesSearch = anime.title.toLowerCase().includes(search);
-        const matchesStatus = filter === "ALL" || anime.status === filter;
+        const matchesSearch =
+            (anime.title || "").toLowerCase().includes(search) ||
+            (anime.genre || "").toLowerCase().includes(search);
+
+        const matchesStatus =
+            filter === "ALL" || anime.status === filter;
 
         return matchesSearch && matchesStatus;
     });
 
+    document.getElementById("resultCount").textContent =
+        `Showing ${filteredAnime.length} of ${animeCollection.length} anime`;
+
     if (filteredAnime.length === 0) {
-        list.innerHTML = '<p class="empty-message">No anime found. Add your first anime! 🍥</p>';
+        list.innerHTML = `
+            <div class="empty-message">
+                <span>🍥</span>
+                <h3>No anime found</h3>
+                <p>Try another search or change your filter.</p>
+            </div>
+        `;
         return;
     }
 
     list.innerHTML = filteredAnime.map(anime => `
-        <div class="anime-card">
+        <article class="anime-card">
+
+            <div class="card-top">
+                <span class="anime-number">#${anime.id}</span>
+
+                <span class="status-badge status-${escapeHTML(
+                    String(anime.status || "").toLowerCase()
+                )}">
+                    ${escapeHTML(
+                        STATUS_LABELS[anime.status] || anime.status
+                    )}
+                </span>
+            </div>
+
             <h3>${escapeHTML(anime.title)}</h3>
-            <p>Genre: ${escapeHTML(anime.genre)}</p>
-            <p>Episodes: ${anime.episodes}</p>
-            <p>Rating: ⭐ ${anime.rating}/10</p>
-            <span class="status">${formatStatus(anime.status)}</span>
+
+            <p class="genre">${escapeHTML(anime.genre)}</p>
+
+            <div class="card-details">
+                <div>
+                    <span>EPISODES</span>
+                    <strong>${anime.episodes}</strong>
+                </div>
+
+                <div>
+                    <span>YOUR RATING</span>
+                    <strong class="rating">
+                        ★ ${Number(anime.rating).toFixed(1)}
+                    </strong>
+                </div>
+            </div>
 
             <div class="card-actions">
-                <button onclick="editAnime(${anime.id})">Edit</button>
+                <button onclick="editAnime(${anime.id})">
+                    ✎ Edit
+                </button>
+
                 <button class="delete-btn"
-                    onclick="deleteAnime(${anime.id})">Delete</button>
+                        onclick="deleteAnime(${anime.id})">
+                    ⌫ Delete
+                </button>
             </div>
-        </div>
+
+        </article>
     `).join("");
 }
 
+// Prevent HTML injection
 function escapeHTML(value) {
     return String(value ?? "").replace(/[&<>"']/g, char => ({
         "&": "&amp;",
@@ -85,27 +173,25 @@ function escapeHTML(value) {
     })[char]);
 }
 
-function formatStatus(status) {
-    return {
-        WATCHING: "Watching",
-        COMPLETED: "Completed",
-        PLAN_TO_WATCH: "Plan to Watch"
-    }[status] || status;
-}
-
+// Open add anime modal
 function openModal() {
     document.getElementById("animeForm").reset();
+
     document.getElementById("animeId").value = "";
-    document.getElementById("modalTitle").textContent = "Add New Anime";
+
+    document.getElementById("modalTitle").textContent =
+        "Add New Anime";
 
     document.getElementById("animeModal").classList.add("show");
 }
 
+// Close modal
 function closeModal() {
     document.getElementById("animeModal").classList.remove("show");
 }
 
-async function editAnime(id) {
+// Edit anime
+function editAnime(id) {
     const anime = animeCollection.find(a => a.id === id);
 
     if (!anime) return;
@@ -117,53 +203,69 @@ async function editAnime(id) {
     document.getElementById("rating").value = anime.rating;
     document.getElementById("status").value = anime.status;
 
-    document.getElementById("modalTitle").textContent = "Edit Anime";
+    document.getElementById("modalTitle").textContent =
+        "Edit Anime";
+
     document.getElementById("animeModal").classList.add("show");
 }
 
-document.getElementById("animeForm").addEventListener("submit", async event => {
-    event.preventDefault();
+// Add or update anime
+document.getElementById("animeForm").addEventListener(
+    "submit",
+    async event => {
+        event.preventDefault();
 
-    const id = document.getElementById("animeId").value;
+        const id = document.getElementById("animeId").value;
 
-    const anime = {
-        title: document.getElementById("title").value.trim(),
-        genre: document.getElementById("genre").value.trim(),
-        episodes: Number(document.getElementById("episodes").value),
-        rating: Number(document.getElementById("rating").value),
-        status: document.getElementById("status").value
-    };
+        const anime = {
+            title: document.getElementById("title").value.trim(),
+            genre: document.getElementById("genre").value.trim(),
+            episodes: Number(
+                document.getElementById("episodes").value
+            ),
+            rating: Number(
+                document.getElementById("rating").value
+            ),
+            status: document.getElementById("status").value
+        };
 
-    if (!anime.title || !anime.genre ||
-        anime.episodes < 0 || anime.rating < 0 || anime.rating > 10) {
-        alert("Please enter valid anime details.");
-        return;
-    }
-
-    try {
-        const response = await fetch(
-            id ? `${API_URL}/${id}` : API_URL,
-            {
-                method: id ? "PUT" : "POST",
-                headers: {
-                    "Content-Type": "application/json"
-                },
-                body: JSON.stringify(anime)
-            }
-        );
-
-        if (!response.ok) {
-            throw new Error("Unable to save anime");
+        if (
+            !anime.title ||
+            !anime.genre ||
+            anime.episodes < 0 ||
+            anime.rating < 0 ||
+            anime.rating > 10
+        ) {
+            alert("Please enter valid anime details.");
+            return;
         }
 
-        closeModal();
-        await loadAnime();
+        try {
+            const response = await fetch(
+                id ? `${API_URL}/${id}` : API_URL,
+                {
+                    method: id ? "PUT" : "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify(anime)
+                }
+            );
 
-    } catch (error) {
-        alert(error.message);
+            if (!response.ok) {
+                throw new Error("Unable to save anime");
+            }
+
+            closeModal();
+            await loadAnime();
+
+        } catch (error) {
+            alert(error.message);
+        }
     }
-});
+);
 
+// Delete anime
 async function deleteAnime(id) {
     if (!confirm("Are you sure you want to delete this anime?")) {
         return;
@@ -185,10 +287,86 @@ async function deleteAnime(id) {
     }
 }
 
+// Import JSON and CSV
+document.getElementById("importFile").addEventListener(
+    "change",
+    async event => {
+        const file = event.target.files[0];
+
+        if (!file) return;
+
+        const extension = file.name.split(".").pop().toLowerCase();
+
+        if (!["json", "csv"].includes(extension)) {
+            alert("Please select a JSON or CSV file.");
+            event.target.value = "";
+            return;
+        }
+
+        const endpoint = extension === "json" ? "json" : "csv";
+
+        const formData = new FormData();
+        formData.append("file", file);
+
+        try {
+            const response = await fetch(
+                `${API_URL}/import/${endpoint}`,
+                {
+                    method: "POST",
+                    body: formData
+                }
+            );
+
+            if (!response.ok) {
+                const message = await response.text();
+                throw new Error(message || "Import failed");
+            }
+
+            const result = await response.json();
+
+            alert(
+                `Import completed!\n\n` +
+                `Total records: ${result.totalRecords}\n` +
+                `Imported: ${result.imported}\n` +
+                `Duplicates: ${result.duplicates}\n` +
+                `Invalid: ${result.invalid}`
+            );
+
+            await loadAnime();
+
+        } catch (error) {
+            alert("Import failed: " + error.message);
+
+        } finally {
+            event.target.value = "";
+        }
+    }
+);
+
+// Search
 document.getElementById("searchInput")
     .addEventListener("input", renderAnime);
 
+// Status filter
 document.getElementById("statusFilter")
     .addEventListener("change", renderAnime);
 
+// Close modal when clicking outside
+document.getElementById("animeModal").addEventListener(
+    "click",
+    event => {
+        if (event.target.id === "animeModal") {
+            closeModal();
+        }
+    }
+);
+
+// Escape key closes modal
+document.addEventListener("keydown", event => {
+    if (event.key === "Escape") {
+        closeModal();
+    }
+});
+
+// Fetch collection when website opens
 loadAnime();
