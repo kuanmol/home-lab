@@ -17,4 +17,24 @@ public class GlobalExceptionHandler {
                 .status(HttpStatus.NOT_FOUND)
                 .body(ex.getMessage());
     }
+
+    @ExceptionHandler(IllegalArgumentException.class)
+    public ResponseEntity<String> handleBadRequest(
+            IllegalArgumentException ex) {
+
+        return ResponseEntity
+                .badRequest()
+                .body(ex.getMessage());
+    }
+
+    @ExceptionHandler(
+            org.springframework.http.converter.HttpMessageNotReadableException.class
+    )
+    public ResponseEntity<String> handleInvalidJson(
+            Exception ex) {
+
+        return ResponseEntity
+                .badRequest()
+                .body("Invalid JSON request");
+    }
 }
