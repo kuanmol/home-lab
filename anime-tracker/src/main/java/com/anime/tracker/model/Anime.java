@@ -11,8 +11,10 @@ public class Anime {
 
     private Long id;
 
+    private Long anilistId;
+
     @NotBlank(message = "Anime title cannot be empty")
-    @Size(max = 100, message = "Anime title cannot exceed 100 characters")
+    @Size(max = 200, message = "Anime title cannot exceed 200 characters")
     private String title;
 
     @NotBlank(message = "Genre cannot be empty")
@@ -47,6 +49,14 @@ public class Anime {
 
     public void setId(Long id) {
         this.id = id;
+    }
+
+    public Long getAnilistId() {
+        return anilistId;
+    }
+
+    public void setAnilistId(Long anilistId) {
+        this.anilistId = anilistId;
     }
 
     public String getTitle() {
