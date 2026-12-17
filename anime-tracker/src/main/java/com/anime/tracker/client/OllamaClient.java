@@ -1,6 +1,8 @@
 
 package com.anime.tracker.client;
 
+import com.anime.tracker.exception.OllamaException;
+
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
@@ -35,21 +37,36 @@ public class OllamaClient {
                 "stream", false
         );
 
-        Map<?, ?> response = restClient.post()
-                .uri("/api/chat")
-                .body(request)
-                .retrieve()
-                .body(Map.class);
+        try {
 
-        if (response == null ||
-                !(response.get("message") instanceof Map<?, ?> message) ||
-                !(message.get("content") instanceof String content)) {
+            Map<?, ?> response = restClient.post()
+                    .uri("/api/chat")
+                    .body(request)
+                    .retrieve()
+                    .body(Map.class);
 
-            throw new IllegalStateException(
-                    "Invalid response received from Ollama"
+            if (response == null ||
+                    !(response.get("message") instanceof Map<?, ?> message) ||
+                    !(message.get("content") instanceof String content) ||
+                    content.isBlank()) {
+
+                throw new OllamaException(
+                        "Invalid or empty response received from Ollama"
+                );
+            }
+
+            return content;
+
+        } catch (OllamaException ex) {
+
+            throw ex;
+
+        } catch (Exception ex) {
+
+            throw new OllamaException(
+                    "Ollama is currently unavailable. Please try again later.",
+                    ex
             );
         }
-
-        return content;
     }
 }
