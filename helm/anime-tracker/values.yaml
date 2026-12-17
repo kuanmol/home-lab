@@ -1,7 +1,7 @@
 replicaCount: 1
 image:
   repository: anmolk992/anime-tracker
-  tag: "master-2026-12-16-f11526c"
+  tag: "master-2026-12-17-94c6c2b"
   pullPolicy: IfNotPresent
 container:
   port: 8080
