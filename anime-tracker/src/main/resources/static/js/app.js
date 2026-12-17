@@ -370,3 +370,168 @@ document.addEventListener("keydown", event => {
 
 // Fetch collection when website opens
 loadAnime();
+
+
+/* AI Recommendations */
+const RECOMMENDATIONS_API_URL = "/api/recommendations";
+
+const recommendationPrompt = document.getElementById("recommendationPrompt");
+const recommendBtn = document.getElementById("recommendBtn");
+const recommendationError = document.getElementById("recommendationError");
+const recommendationLoading = document.getElementById("recommendationLoading");
+const recommendationResults = document.getElementById("recommendationResults");
+const recommendationOutput = document.getElementById("recommendationOutput");
+
+function showRecommendationError(message) {
+    recommendationError.textContent = message;
+    recommendationError.hidden = false;
+}
+
+function setRecommendationLoading(isLoading) {
+    recommendBtn.disabled = isLoading;
+    recommendBtn.textContent = isLoading ? "Generating..." : "✨ Get Recommendations";
+    recommendationLoading.hidden = !isLoading;
+}
+
+async function generateRecommendations() {
+    const prompt = recommendationPrompt.value.trim();
+
+    recommendationError.hidden = true;
+
+    if (!prompt) {
+        showRecommendationError("Please enter what kind of anime you would like recommended.");
+        recommendationPrompt.focus();
+        return;
+    }
+
+    recommendationResults.hidden = true;
+    setRecommendationLoading(true);
+
+    try {
+        const response = await fetch(RECOMMENDATIONS_API_URL, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ prompt })
+        });
+
+        if (!response.ok) {
+            const message = await response.text();
+            throw new Error(message || "Unable to generate recommendations.");
+        }
+
+        const result = await response.json();
+        const recommendations = result.recommendations;
+
+        if (typeof recommendations !== "string" || !recommendations.trim()) {
+            throw new Error("The AI returned an empty recommendation response. Please try again.");
+        }
+
+        // Normalize escaped Markdown punctuation sometimes returned by the model,
+        // then convert Markdown to HTML and sanitize it before inserting it.
+        const normalizedRecommendations = recommendations.replace(
+            /\\([\\`*_{}\[\]()#+\-.!>])/g,
+            "$1"
+        );
+
+        if (window.marked && window.DOMPurify) {
+            const renderedHtml = window.marked.parse(
+                normalizedRecommendations,
+                { gfm: true, breaks: false }
+            );
+
+            recommendationOutput.innerHTML =
+                window.DOMPurify.sanitize(renderedHtml);
+        } else {
+            // Safe fallback if the CDN libraries are unavailable.
+            recommendationOutput.textContent = recommendations;
+            showRecommendationError(
+                "Markdown libraries could not be loaded. Showing plain text instead."
+            );
+        }
+
+        recommendationResults.hidden = false;
+    } catch (error) {
+        showRecommendationError(error.message || "Something went wrong while generating recommendations.");
+        console.error("Recommendation request failed:", error);
+    } finally {
+        setRecommendationLoading(false);
+    }
+}
+
+recommendBtn.addEventListener("click", generateRecommendations);
+
+recommendationPrompt.addEventListener("keydown", event => {
+    if ((event.ctrlKey || event.metaKey) && event.key === "Enter") {
+        generateRecommendations();
+    }
+});
+
+// Load and display the preference profile on demand.
+const toggleProfileBtn = document.getElementById("toggleProfileBtn");
+const closeProfileBtn = document.getElementById("closeProfileBtn");
+const preferenceProfile = document.getElementById("preferenceProfile");
+const preferenceSummary = document.getElementById("preferenceSummary");
+
+function renderPreferenceItems(elementId, items) {
+    const list = document.getElementById(elementId);
+
+    if (!Array.isArray(items) || items.length === 0) {
+        list.innerHTML = '<li>No preference data available.</li>';
+        return;
+    }
+
+    list.innerHTML = items.slice(0, 8).map(item => `
+        <li>
+            <span>${escapeHTML(item.name)}</span>
+            <span>${Number(item.count) || 0}</span>
+        </li>
+    `).join("");
+}
+
+async function loadPreferenceProfile() {
+    toggleProfileBtn.disabled = true;
+    toggleProfileBtn.textContent = "Loading...";
+
+    try {
+        const response = await fetch(`${RECOMMENDATIONS_API_URL}/preferences`);
+
+        if (!response.ok) {
+            throw new Error("Unable to load your taste profile.");
+        }
+
+        const profile = await response.json();
+
+        const stats = [
+            ["Total", profile.totalAnime],
+            ["Analyzed", profile.analyzedAnime],
+            ["Liked", profile.likedAnime],
+            ["Neutral", profile.neutralAnime],
+            ["Disliked", profile.dislikedAnime]
+        ];
+
+        preferenceSummary.innerHTML = stats.map(([label, value]) => `
+            <div class="preference-stat">
+                <span>${label}</span>
+                <strong>${Number(value) || 0}</strong>
+            </div>
+        `).join("");
+
+        renderPreferenceItems("likedGenresList", profile.likedGenres);
+        renderPreferenceItems("likedTagsList", profile.likedTags);
+
+        preferenceProfile.hidden = false;
+        preferenceProfile.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    } catch (error) {
+        showRecommendationError(error.message);
+    } finally {
+        toggleProfileBtn.disabled = false;
+        toggleProfileBtn.textContent = "View Taste Profile";
+    }
+}
+
+toggleProfileBtn.addEventListener("click", loadPreferenceProfile);
+closeProfileBtn.addEventListener("click", () => {
+    preferenceProfile.hidden = true;
+});

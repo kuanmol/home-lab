@@ -87,6 +87,11 @@ public class RecommendationService {
                 DISLIKED TAGS:
                 %s
 
+                LIKED STUDIOS:
+                %s
+
+                DISLIKED STUDIOS:
+                %s
                 IMPORTANT:
                 These are frequency counts, not absolute preferences.
                 A genre or tag appearing in both liked and disliked
