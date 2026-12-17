@@ -38,7 +38,7 @@ public class OllamaClient {
                 "stream", false,
                 "think", false,
                 "options", Map.of(
-                        "num_predict", 1000
+                        "num_predict", 4000
                 )
         );
 
