@@ -9,10 +9,16 @@ import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.ObjectMapper;
 
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpHeaders;
 import org.springframework.stereotype.Service;
+import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestClient;
 
 import java.io.File;
+import java.time.Duration;
+import java.time.Instant;
+import java.time.ZonedDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
@@ -22,6 +28,9 @@ public class AnimeMetadataService {
 
     private static final String ANILIST_URL =
             "https://graphql.anilist.co";
+
+    private static final int MAX_RETRIES = 3;
+    private static final long DEFAULT_RETRY_DELAY_MS = 60_000;
 
     private final RestClient restClient;
     private final ObjectMapper objectMapper;
@@ -80,6 +89,10 @@ public class AnimeMetadataService {
                 .build();
 
         loadMetadata();
+    }
+
+    public boolean hasMetadata(Long anilistId) {
+        return anilistId != null && cache.containsKey(anilistId);
     }
 
     private void loadMetadata() {
@@ -163,21 +176,14 @@ public class AnimeMetadataService {
             metadata = fetchFromAniList(anilistId);
             cache.put(anilistId, metadata);
             saveMetadata();
+
             return metadata;
         }
     }
 
     private AnimeMetadata fetchFromAniList(Long anilistId) {
 
-        AniListResponse response = restClient.post()
-                .body(Map.of(
-                        "query", QUERY,
-                        "variables", Map.of(
-                                "id", anilistId.intValue()
-                        )
-                ))
-                .retrieve()
-                .body(AniListResponse.class);
+        AniListResponse response = fetchAniListResponse(anilistId);
 
         if (response == null ||
                 response.data() == null ||
@@ -226,6 +232,97 @@ public class AnimeMetadataService {
                 characters,
                 studios
         );
+    }
+
+    private AniListResponse fetchAniListResponse(Long anilistId) {
+
+        for (int attempt = 1; attempt <= MAX_RETRIES; attempt++) {
+
+            try {
+                return restClient.post()
+                        .body(Map.of(
+                                "query", QUERY,
+                                "variables", Map.of(
+                                        "id", anilistId.intValue()
+                                )
+                        ))
+                        .retrieve()
+                        .body(AniListResponse.class);
+
+            } catch (HttpClientErrorException.TooManyRequests ex) {
+
+                if (attempt == MAX_RETRIES) {
+                    throw ex;
+                }
+
+                long delay = getRetryDelayMillis(
+                        ex.getResponseHeaders()
+                );
+
+                System.out.println(
+                        "AniList rate limit reached. Retrying in "
+                                + delay / 1000 + " seconds. Attempt "
+                                + attempt + "/" + MAX_RETRIES
+                );
+
+                sleep(delay);
+            }
+        }
+
+        throw new IllegalStateException(
+                "Could not fetch metadata from AniList: " + anilistId
+        );
+    }
+
+    private long getRetryDelayMillis(HttpHeaders headers) {
+
+        if (headers == null) {
+            return DEFAULT_RETRY_DELAY_MS;
+        }
+
+        String retryAfter = headers.getFirst("Retry-After");
+
+        if (retryAfter == null) {
+            return DEFAULT_RETRY_DELAY_MS;
+        }
+
+        // Retry-After can contain a number of seconds.
+        try {
+            return Math.max(1000, Long.parseLong(retryAfter) * 1000);
+        } catch (NumberFormatException ignored) {
+            // It may instead contain an HTTP date.
+        }
+
+        // Handle Retry-After as an HTTP date.
+        try {
+            Instant retryTime = ZonedDateTime.parse(
+                    retryAfter,
+                    DateTimeFormatter.RFC_1123_DATE_TIME
+            ).toInstant();
+
+            return Math.max(
+                    1000,
+                    Duration.between(Instant.now(), retryTime).toMillis()
+            );
+
+        } catch (Exception ignored) {
+            return DEFAULT_RETRY_DELAY_MS;
+        }
+    }
+
+    private void sleep(long millis) {
+
+        try {
+            Thread.sleep(millis);
+
+        } catch (InterruptedException ex) {
+            Thread.currentThread().interrupt();
+
+            throw new IllegalStateException(
+                    "AniList retry interrupted",
+                    ex
+            );
+        }
     }
 
     private record AniListResponse(AniListData data) {
