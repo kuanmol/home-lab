@@ -1,6 +1,9 @@
+
 package com.anime.tracker.controller;
 
 import com.anime.tracker.service.RecommendationService;
+import com.anime.tracker.service.AnimePreferenceService;
+
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Map;
@@ -10,13 +13,24 @@ import java.util.Map;
 public class RecommendationController {
 
     private final RecommendationService recommendationService;
+    private final AnimePreferenceService animePreferenceService;
 
     public RecommendationController(
-            RecommendationService recommendationService) {
+            RecommendationService recommendationService,
+            AnimePreferenceService animePreferenceService) {
 
         this.recommendationService = recommendationService;
+        this.animePreferenceService = animePreferenceService;
     }
 
+    // GET PREFERENCE PROFILE
+    @GetMapping("/preferences")
+    public AnimePreferenceService.PreferenceProfile getPreferences() {
+
+        return animePreferenceService.analyzePreferences();
+    }
+
+    // GET RECOMMENDATIONS
     @PostMapping
     public Map<String, String> recommend(
             @RequestBody Map<String, String> request) {
