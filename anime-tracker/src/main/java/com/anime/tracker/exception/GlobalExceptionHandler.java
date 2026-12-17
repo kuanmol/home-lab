@@ -1,6 +1,8 @@
 
 package com.anime.tracker.exception;
 
+import com.anime.tracker.exception.OllamaException;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -27,8 +29,7 @@ public class GlobalExceptionHandler {
                 .body(ex.getMessage());
     }
 
-    @ExceptionHandler(
-            org.springframework.http.converter.HttpMessageNotReadableException.class
+    @ExceptionHandler(org.springframework.http.converter.HttpMessageNotReadableException.class
     )
     public ResponseEntity<String> handleInvalidJson(
             Exception ex) {
@@ -36,5 +37,14 @@ public class GlobalExceptionHandler {
         return ResponseEntity
                 .badRequest()
                 .body("Invalid JSON request");
+    }
+
+    @ExceptionHandler(OllamaException.class)
+    public ResponseEntity<String> handleOllamaError(
+            OllamaException ex) {
+
+        return ResponseEntity
+                .status(HttpStatus.SERVICE_UNAVAILABLE)
+                .body(ex.getMessage());
     }
 }
