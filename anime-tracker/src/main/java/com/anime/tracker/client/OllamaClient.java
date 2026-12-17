@@ -24,6 +24,7 @@ public class OllamaClient {
         this.model = model;
     }
 
+
     public String chat(String prompt) {
 
         Map<String, Object> request = Map.of(
@@ -34,7 +35,11 @@ public class OllamaClient {
                                 "content", prompt
                         )
                 ),
-                "stream", false
+                "stream", false,
+                "think", false,
+                "options", Map.of(
+                        "num_predict", 1000
+                )
         );
 
         try {
@@ -69,4 +74,5 @@ public class OllamaClient {
             );
         }
     }
+
 }
