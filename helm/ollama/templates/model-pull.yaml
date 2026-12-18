@@ -1,0 +1,37 @@
+{{- if .Values.model.pull.enabled }}
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: {{ .Release.Name }}-model-pull
+  labels:
+    app: {{ .Release.Name }}
+    component: model-pull
+  annotations:
+    argocd.argoproj.io/sync-wave: "1"
+spec:
+  backoffLimit: {{ .Values.model.pull.backoffLimit }}
+  template:
+    metadata:
+      labels:
+        app: {{ .Release.Name }}
+        component: model-pull
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: model-pull
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          env:
+            - name: OLLAMA_HOST
+              value: "http://{{ .Release.Name }}:{{ .Values.service.port }}"
+          command:
+            - /bin/sh
+            - -c
+            - |
+              until ollama list; do
+                echo "Waiting for Ollama server..."
+                sleep {{ .Values.model.pull.pollInterval }}
+              done
+
+              ollama pull {{ .Values.model.name }}
+  {{- end }}

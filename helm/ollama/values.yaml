@@ -44,3 +44,10 @@ probes:
   periodSeconds: 10
   timeoutSeconds: 5
   failureThreshold: 6
+
+model:
+  name: qwen3.5:4b
+  pull:
+    enabled: true
+    backoffLimit: 3
+    pollInterval: 5
