@@ -46,3 +46,6 @@ ingress:
   host: anime.local
   path: /
   pathType: Prefix
+ollama:
+  baseUrl: http://ollama:11434
+  model: qwen3.5:4b

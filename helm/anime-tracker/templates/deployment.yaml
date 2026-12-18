@@ -61,3 +61,9 @@ spec:
             failureThreshold: {{ .Values.readinessProbe.failureThreshold }}
             successThreshold: {{ .Values.readinessProbe.successThreshold }}
           {{- end }}
+
+          env:
+            - name: OLLAMA_BASE_URL
+              value: { { .Values.ollama.baseUrl | quote } }
+            - name: OLLAMA_MODEL
+              value: { { .Values.ollama.model | quote } }
