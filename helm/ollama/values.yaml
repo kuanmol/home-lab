@@ -1,0 +1,53 @@
+
+replicaCount: 1
+
+image:
+  repository: ollama/ollama
+  tag: latest
+  pullPolicy: IfNotPresent
+
+container:
+  name: ollama
+  portName: http
+  protocol: TCP
+
+service:
+  type: ClusterIP
+  port: 11434
+  targetPort: http
+  protocol: TCP
+
+resources:
+  requests:
+    cpu: 500m
+    memory: 2Gi
+  limits:
+    memory: 6Gi
+
+persistence:
+  enabled: true
+  name: data
+  storageClass: standard
+  accessMode: ReadWriteOnce
+  size: 10Gi
+  mountPath: /root/.ollama
+
+gpu:
+  enabled: true
+  resourceName: nvidia.com/gpu
+  count: 1
+
+probes:
+  enabled: true
+  path: /api/tags
+  initialDelaySeconds: 10
+  periodSeconds: 10
+  timeoutSeconds: 5
+  failureThreshold: 6
+
+model:
+  name: qwen3.5:4b
+  pull:
+    enabled: true
+    backoffLimit: 3
+    pollInterval: 5
