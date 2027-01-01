@@ -10,7 +10,7 @@ spec:
   source:
     repoURL: https://github.com/kuanmol/home-lab.git
     targetRevision: master
-    path: helm/anime-tracker
+    path: helm/apps/anime-tracker
 
   destination:
     server: https://kubernetes.default.svc
