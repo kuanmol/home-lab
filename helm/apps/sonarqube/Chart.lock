@@ -1,0 +1,6 @@
+dependencies:
+- name: sonarqube
+  repository: https://SonarSource.github.io/helm-chart-sonarqube
+  version: 2026.6.1001
+digest: sha256:45cf09056d68ae4ec015bffee990ad20760d95e58d23be73b808faeee49c5ef9
+generated: "2027-01-01T11:56:23.320563127+05:30"
