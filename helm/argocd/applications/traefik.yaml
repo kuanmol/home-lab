@@ -10,7 +10,7 @@ spec:
   source:
     repoURL: https://github.com/kuanmol/home-lab.git
     targetRevision: master
-    path: helm/traefik
+    path: helm/infrastructure/traefik
 
   destination:
     server: https://kubernetes.default.svc
