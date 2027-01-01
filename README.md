@@ -128,17 +128,3 @@ Traefik provides centralized routing for the cluster:
 | Argo CD | argocd.local |
 
 Both applications are accessible through Traefik using the KIND host port mappings.
-
-## Current Status
-
-- [x] Local GPU-enabled Kind cluster
-- [x] NVIDIA GPU Operator
-- [x] Argo CD GitOps
-- [x] Traefik Ingress
-- [x] Anime Tracker deployment
-- [x] Argo CD dashboard through Traefik
-- [x] Ollama deployment with persistent storage
-- [x] Qwen 3.5 4B GPU inference
-- [x] AI recommendation integration
-
-**Goal:** Run and manage a complete, locally hosted, GPU-accelerated AI application stack using Kubernetes and GitOps.
