@@ -1,3 +1,11 @@
-configs:
-  params:
-    server.insecure: true
+argo-cd:
+  configs:
+    params:
+      server.insecure: "true"
+
+ingress:
+  enabled: true
+  className: traefik
+  host: argocd.local
+  path: /
+  pathType: Prefix
