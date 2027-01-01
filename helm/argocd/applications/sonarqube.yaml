@@ -9,7 +9,7 @@ spec:
   source:
     repoURL: https://github.com/kuanmol/home-lab.git
     targetRevision: master
-    path: apps/sonarqube
+    path: helm/apps/sonarqube
 
     helm:
       valueFiles:
