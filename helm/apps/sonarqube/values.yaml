@@ -1,0 +1,39 @@
+sonarqube:
+  community:
+    enabled: true
+
+  replicaCount: 1
+
+  service:
+    type: ClusterIP
+    externalPort: 9000
+    internalPort: 9000
+
+  # Use existing Traefik ingress controller
+  ingress:
+    enabled: true
+    ingressClassName: traefik
+    hosts:
+      - name: sonarqube.local
+        path: /
+        pathType: Prefix
+
+  # Retain data between pod restarts
+  persistence:
+    enabled: true
+    storageClass: null
+    accessMode: ReadWriteOnce
+    size: 5Gi
+
+  # Required for health checks
+  monitoringPasscodeSecretName: sonarqube-monitoring
+  monitoringPasscodeSecretKey: passcode
+
+  # Keep Elasticsearch kernel configuration enabled
+  initSysctl:
+    enabled: true
+    vmMaxMapCount: 524288
+
+  # Learning environment
+  tests:
+    enabled: false

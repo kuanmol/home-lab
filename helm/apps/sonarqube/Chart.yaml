@@ -1,0 +1,10 @@
+apiVersion: v2
+name: sonarqube
+description: SonarQube Community Build for home lab
+type: application
+version: 0.1.0
+
+dependencies:
+  - name: sonarqube
+    version: "2026.6.1001"
+    repository: https://SonarSource.github.io/helm-chart-sonarqube
