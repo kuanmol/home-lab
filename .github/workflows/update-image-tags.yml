@@ -32,7 +32,7 @@ jobs:
         run: |
           set -euo pipefail
 
-          FILE="helm/anime-tracker/values.yaml"
+          FILE="helm/apps/anime-tracker/values.yaml"
 
           echo "Checking Docker Hub for latest image..."
 
@@ -99,7 +99,7 @@ jobs:
             | New tag | `${{ env.LATEST_TAG }}` |
 
             Updated file:
-            - `helm/anime-tracker/values.yaml`
+            - `helm/apps/anime-tracker/values.yaml`
 
             Please review and merge to deploy the latest image.
 
